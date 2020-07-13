@@ -44,7 +44,6 @@ public:
   virtual void Run(const cv::Mat *im, float *data);
 };
 
-// RGB -> CHW
 class ResizeImgType0 {
 public:
   virtual void Run(const cv::Mat &img, cv::Mat &resize_img, int max_size_len,
@@ -54,7 +53,7 @@ public:
 class CrnnResizeImg {
 public:
   virtual void Run(const cv::Mat &img, cv::Mat &resize_img, float wh_ratio,
-                   const std::vector<int> rec_image_shape = {3, 32, 320});
+                   const std::vector<int> &rec_image_shape = {3, 32, 320});
 };
 
 } // namespace PaddleOCR
