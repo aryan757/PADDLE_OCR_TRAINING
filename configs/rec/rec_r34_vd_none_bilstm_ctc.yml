@@ -64,9 +64,9 @@ Metric:
 TRAIN:
   dataset:
     name: SimpleDataSet
-    data_dir: /home/zhoujun20/rec
+    data_dir: ./rec
     file_list:
-      - /home/zhoujun20/rec/real_data.txt # dataset1
+      - ./rec/train.txt # dataset1
     ratio_list: [ 0.4,0.6 ]
     transforms:
       - DecodeImage: # load image
@@ -87,9 +87,9 @@ TRAIN:
 EVAL:
   dataset:
     name: SimpleDataSet
-    data_dir: /home/zhoujun20/rec
+    data_dir: ./rec
     file_list:
-      - /home/zhoujun20/rec/label_val_all.txt
+      - ./rec/val.txt
     transforms:
       - DecodeImage: # load image
           img_mode: BGR
