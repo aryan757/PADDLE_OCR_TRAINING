@@ -4,16 +4,16 @@ Global:
   log_smooth_window: 20
   print_batch_step: 10
   save_model_dir: ./output/det_r50_vd_pse/
-  save_epoch_step: 1200
-  # evaluation is run every 2000 iterations
-  eval_batch_step: [0,125]
+  save_epoch_step: 600
+  # evaluation is run every 125 iterations
+  eval_batch_step: [ 0,125 ]
   cal_metric_during_train: False
-  pretrained_model: /ssd1/zhoujun20/fuxian/ResNet50_vd_ssld_pretrained
+  pretrained_model: ./pretrain_models/ResNet50_vd_ssld_pretrained
   checkpoints: #./output/det_r50_vd_pse_batch8_ColorJitter/best_accuracy
   save_inference_dir:
   use_visualdl: False
   infer_img: doc/imgs_en/img_10.jpg
-  save_res_path: ./output/det_db/predicts_db.txt
+  save_res_path: ./output/det_pse/predicts_pse.txt
 
 Architecture:
   model_type: det
@@ -68,7 +68,7 @@ Train:
     data_dir: ./train_data/icdar2015/text_localization/
     label_file_list:
       - ./train_data/icdar2015/text_localization/train_icdar2015_label.txt
-    ratio_list: [1.0]
+    ratio_list: [ 1.0 ]
     transforms:
       - DecodeImage: # load image
           img_mode: BGR
@@ -81,23 +81,23 @@ Train:
           augmenter_args:
             - { 'type': Resize, 'args': { 'size': [ 0.5, 3 ] } }
             - { 'type': Fliplr, 'args': { 'p': 0.5 } }
-            - { 'type': Affine, 'args': { 'rotate': [-10, 10] } }
+            - { 'type': Affine, 'args': { 'rotate': [ -10, 10 ] } }
       - MakePseGt:
           kernel_num: 7
           min_shrink_ratio: 0.4
           size: 640
       - RandomCropImgMask:
-          size: [640,640]
+          size: [ 640,640 ]
           main_key: gt_text
-          crop_keys: ['image', 'gt_text', 'gt_kernels', 'mask']
+          crop_keys: [ 'image', 'gt_text', 'gt_kernels', 'mask' ]
       - NormalizeImage:
           scale: 1./255.
-          mean: [0.485, 0.456, 0.406]
-          std: [0.229, 0.224, 0.225]
+          mean: [ 0.485, 0.456, 0.406 ]
+          std: [ 0.229, 0.224, 0.225 ]
           order: 'hwc'
       - ToCHWImage:
       - KeepKeys:
-          keep_keys: ['image', 'gt_text', 'gt_kernels', 'mask'] # the order of the dataloader list
+          keep_keys: [ 'image', 'gt_text', 'gt_kernels', 'mask' ] # the order of the dataloader list
   loader:
     shuffle: True
     drop_last: False
@@ -119,15 +119,14 @@ Eval:
       - DetResizeForTest:
           limit_side_len: 736
           limit_type: min
-          # resize_long: 2240
       - NormalizeImage:
           scale: 1./255.
-          mean: [0.485, 0.456, 0.406]
-          std: [0.229, 0.224, 0.225]
+          mean: [ 0.485, 0.456, 0.406 ]
+          std: [ 0.229, 0.224, 0.225 ]
           order: 'hwc'
       - ToCHWImage:
       - KeepKeys:
-          keep_keys: ['image', 'shape', 'polys', 'ignore_tags']
+          keep_keys: [ 'image', 'shape', 'polys', 'ignore_tags' ]
   loader:
     shuffle: False
     drop_last: False
