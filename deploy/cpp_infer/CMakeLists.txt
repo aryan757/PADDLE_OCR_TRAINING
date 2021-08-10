@@ -13,6 +13,7 @@ SET(TENSORRT_DIR "" CACHE PATH "Compile demo with TensorRT")
 
 set(DEMO_NAME "ocr_system")
 
+
 macro(safe_set_static_flag)
     foreach(flag_var
         CMAKE_CXX_FLAGS CMAKE_CXX_FLAGS_DEBUG CMAKE_CXX_FLAGS_RELEASE
@@ -37,8 +38,10 @@ endif()
 
 
 if (WIN32)
+  include_directories("${PADDLE_LIB}/paddle/fluid/inference")
   include_directories("${PADDLE_LIB}/paddle/include")
   link_directories("${PADDLE_LIB}/paddle/lib")
+  link_directories("${PADDLE_LIB}/paddle/fluid/inference")
   find_package(OpenCV REQUIRED PATHS ${OPENCV_DIR}/build/ NO_DEFAULT_PATH)
 
 else ()
@@ -205,7 +208,7 @@ endif()
 
 set(DEPS ${DEPS} ${OpenCV_LIBS})
 
-AUX_SOURCE_DIRECTORY(./src SRCS)
+AUX_SOURCE_DIRECTORY(./src_system SRCS)
 add_executable(${DEMO_NAME} ${SRCS})
 
 target_link_libraries(${DEMO_NAME} ${DEPS})
