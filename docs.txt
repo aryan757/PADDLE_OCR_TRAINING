@@ -1,0 +1,173 @@
+PaddleOCR project guide (custom PP-OCRv5_server_rec)
+
+Repo root
+- /home/ai/Desktop/OCR/PaddleOCR
+- Python venv: /home/ai/Desktop/OCR/venv
+
+1) Dataset format
+- Label files must be TAB-delimited: one tab between image path and label
+  Example (correct):
+    images/nitish101.png	 CG 07 CR 5715
+- Your fixed files:
+  - Train: ./ocr_dataset/train_fixed.txt
+  - Eval:  ./ocr_dataset/test_fixed.txt
+- Images folder: ./ocr_dataset/images/
+- Character dict: ./ocr_dataset/dict.txt
+
+2) Config updates
+File: PaddleOCR/configs/rec/PP-OCRv5/PP-OCRv5_server_rec.yml
+- Point to the tab-delimited label files:
+  Train.dataset.label_file_list:
+    - ./ocr_dataset/train_fixed.txt
+  Eval.dataset.label_file_list:
+    - ./ocr_dataset/test_fixed.txt
+- Ensure eval image shape collapses feature height to 1 for the RNN neck:
+  Eval.transforms.RecResizeImg.image_shape: [3, 48, 320]
+  (This avoids AssertionError: H == 1 during eval.)
+
+3) Train
+From repo root and inside the venv:
+  source /home/ai/Desktop/OCR/venv/bin/activate
+  cd /home/ai/Desktop/OCR/PaddleOCR
+  python3 tools/train.py -c configs/rec/PP-OCRv5/PP-OCRv5_server_rec.yml \
+    -o Global.pretrained_model=./PP-OCRv5_server_rec_pretrained.pdparams
+
+Notes
+- If you see IndexError: list index out of range in simple_dataset.py, a label line is missing the tab. Fix that line in the label file.
+- Shape mismatch warnings for the head are expected when your dict differs from the original pretrain dictionary.
+
+4) Evaluate
+Run with the updated eval image shape:
+  source /home/ai/Desktop/OCR/venv/bin/activate
+  cd /home/ai/Desktop/OCR/PaddleOCR
+  python3 tools/eval.py -c configs/rec/PP-OCRv5/PP-OCRv5_server_rec.yml \
+    -o Global.pretrained_model=output/PP-OCRv5_server_rec/latest.pdparams
+
+5) Export inference model (Paddle 2.6.x)
+Paddle 2.6.x does not default to the new PIR export. Disable PIR during export:
+  source /home/ai/Desktop/OCR/venv/bin/activate
+  cd /home/ai/Desktop/OCR/PaddleOCR
+  python3 tools/export_model.py \
+    -c configs/rec/PP-OCRv5/PP-OCRv5_server_rec.yml \
+    -o Global.pretrained_model=output/PP-OCRv5_server_rec/latest.pdparams \
+       Global.export_with_pir=False \
+       Global.save_inference_dir=./PP-OCRv5_server_rec_infer
+
+Export outputs:
+- ./PP-OCRv5_server_rec_infer/inference.pdmodel
+- ./PP-OCRv5_server_rec_infer/inference.pdiparams
+- ./PP-OCRv5_server_rec_infer/inference.pdiparams.info
+- ./PP-OCRv5_server_rec_infer/inference.yml
+
+Optional
+- To avoid passing the flag, you can add this to the YAML under Global:
+    export_with_pir: False
+
+6) Inference (recommended, PaddleOCR native recognizer)
+We invoke the repository’s native recognizer to avoid PaddleX pipeline issues.
+
+File we added: PaddleOCR/aryan-madhu.py
+- Runs the native recognition pipeline against your exported model and custom dict
+- Current defaults:
+  - rec_model_dir: ./PP-OCRv5_server_rec_infer
+  - image:        ./ocr_dataset/images/nitish101.png
+  - dict:         ./ocr_dataset/dict.txt
+
+Run:
+  source /home/ai/Desktop/OCR/venv/bin/activate
+  cd /home/ai/Desktop/OCR/PaddleOCR
+  python3 aryan-madhu.py
+
+Example output observed:
+  Predicts of ./ocr_dataset/images/nitish101.png: (' CG 07 CR 5715', 0.91029)
+
+Alternate CLI (direct):
+  python3 tools/infer/predict_rec.py \
+    --rec_model_dir PP-OCRv5_server_rec_infer \
+    --image_dir ocr_dataset/images/nitish101.png \
+    --rec_char_dict_path ocr_dataset/dict.txt \
+    --use_space_char True \
+    --rec_batch_num 1
+
+7) Code edits applied (summary)
+- YAML (dataset + eval shape):
+  File: PaddleOCR/configs/rec/PP-OCRv5/PP-OCRv5_server_rec.yml
+  - Train.dataset.label_file_list → ./ocr_dataset/train_fixed.txt
+  - Eval.dataset.label_file_list  → ./ocr_dataset/test_fixed.txt
+  - Eval.transforms.RecResizeImg.image_shape → [3, 48, 320]
+
+- Inference script (added):
+  File: PaddleOCR/aryan-madhu.py
+  - Calls tools/infer/predict_rec.py main with your exported model and dict
+
+- Native recognizer check (relaxed):
+  File: PaddleOCR/tools/infer/predict_rec.py
+  - Bypassed the hard error that blocked models with model_name=PP-OCRv5_server_rec in inference.yml
+    (TextRecognizer.__init__: comment out the raise, keep dict-path override logic.)
+
+- PaddleX compatibility (optional, not required if you use the native recognizer):
+  File: venv/lib/python3.11/site-packages/paddlex/inference/models/common/static_infer.py
+  - Wrapped config.set_optimization_level(3) calls with hasattr(...) checks so it doesn’t break with Paddle 2.6.x. This was to mitigate API drift, but you can avoid relying on PaddleX by using the native predictor above.
+
+8) Common errors and fixes
+- IndexError in dataset loader: ensure a TAB between path and label in label files
+- FileNotFoundError for label files: run commands from repo root so ./ocr_dataset/* resolve
+- AssertionError: H == 1 during eval: set Eval RecResizeImg.image_shape to [3, 48, 320]
+- Export AssertionError (PIR): add Global.export_with_pir=False or pass it on the CLI
+- PaddleX pipeline segfaults/crashes with current Paddle: avoid by using native predictor (tools/infer/predict_rec.py) and the provided aryan-madhu.py wrapper
+
+9) Quick start (end-to-end)
+- Activate env and cd to repo root
+  source /home/ai/Desktop/OCR/venv/bin/activate
+  cd /home/ai/Desktop/OCR/PaddleOCR
+- Train
+  python3 tools/train.py -c configs/rec/PP-OCRv5/PP-OCRv5_server_rec.yml \
+    -o Global.pretrained_model=./PP-OCRv5_server_rec_pretrained.pdparams
+- Eval
+  python3 tools/eval.py -c configs/rec/PP-OCRv5/PP-OCRv5_server_rec.yml \
+    -o Global.pretrained_model=output/PP-OCRv5_server_rec/latest.pdparams
+- Export for inference
+  python3 tools/export_model.py \
+    -c configs/rec/PP-OCRv5/PP-OCRv5_server_rec.yml \
+    -o Global.pretrained_model=output/PP-OCRv5_server_rec/latest.pdparams \
+       Global.export_with_pir=False \
+       Global.save_inference_dir=./PP-OCRv5_server_rec_infer
+- Run recognition
+  python3 aryan-madhu.py
+
+Keep this file updated with any local changes you make so future runs are repeatable. 
+
+10) Commands cheat sheet (beginning → end)
+- Activate venv and go to repo root:
+  source /home/ai/Desktop/OCR/venv/bin/activate
+  cd /home/ai/Desktop/OCR/PaddleOCR
+
+- Train (uses fixed tab-delimited labels from YAML):
+  python3 tools/train.py -c configs/rec/PP-OCRv5/PP-OCRv5_server_rec.yml \
+    -o Global.pretrained_model=./PP-OCRv5_server_rec_pretrained.pdparams
+
+- Evaluate (eval shape fixed in YAML to [3, 48, 320]):
+  python3 tools/eval.py -c configs/rec/PP-OCRv5/PP-OCRv5_server_rec.yml \
+    -o Global.pretrained_model=output/PP-OCRv5_server_rec/latest.pdparams
+
+- Export inference model (disable PIR on Paddle 2.6.x):
+  python3 tools/export_model.py \
+    -c configs/rec/PP-OCRv5/PP-OCRv5_server_rec.yml \
+    -o Global.pretrained_model=output/PP-OCRv5_server_rec/latest.pdparams \
+       Global.export_with_pir=False \
+       Global.save_inference_dir=./PP-OCRv5_server_rec_infer
+
+- Inference (recommended: native recognizer wrapper):
+  python3 aryan-madhu.py
+
+- Inference (direct CLI alternative):
+  python3 tools/infer/predict_rec.py \
+    --rec_model_dir PP-OCRv5_server_rec_infer \
+    --image_dir ocr_dataset/images/nitish101.png \
+    --rec_char_dict_path ocr_dataset/dict.txt \
+    --use_space_char True \
+    --rec_batch_num 1
+
+Optional (only if using PaddleX pipelines elsewhere):
+- Install PaddleX OCR extras to satisfy dependencies:
+  pip install "paddlex[ocr]==3.1.3" 

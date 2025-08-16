@@ -2,7 +2,7 @@ Global:
   model_name: PP-OCRv5_server_rec # To use static model for inference.
   debug: false
   use_gpu: true
-  epoch_num: 75
+  epoch_num: 100
   log_smooth_window: 20
   print_batch_step: 10
   save_model_dir: ./output/PP-OCRv5_server_rec
@@ -14,14 +14,14 @@ Global:
   checkpoints:
   save_inference_dir:
   use_visualdl: false
-  infer_img: doc/imgs_words/ch/word_1.jpg
-  character_dict_path: ./ppocr/utils/dict/ppocrv5_dict.txt
+  infer_img: ./ocr_dataset/images/
+  character_dict_path: ./ocr_dataset/dict.txt
   max_text_length: &max_text_length 25
   infer_mode: false
   use_space_char: true
   distributed: true
   save_res_path: ./output/rec/predicts_ppocrv5.txt
-  d2s_train_image_shape: [3, 48, 320]
+  d2s_train_image_shape: [3, 98, 55]
 
 
 Optimizer:
@@ -78,10 +78,10 @@ Train:
   dataset:
     name: MultiScaleDataSet
     ds_width: false
-    data_dir: ./train_data/
+    data_dir: ./ocr_dataset/
     ext_op_transform_idx: 1
     label_file_list:
-    - ./train_data/train_list.txt
+    - ./ocr_dataset/train_fixed.txt
     transforms:
     - DecodeImage:
         img_mode: BGR
@@ -105,15 +105,15 @@ Train:
     is_training: True
   loader:
     shuffle: true
-    batch_size_per_card: *bs
+    batch_size_per_card: 64
     drop_last: true
     num_workers: 16
 Eval:
   dataset:
     name: SimpleDataSet
-    data_dir: ./train_data
+    data_dir: ./ocr_dataset/
     label_file_list:
-    - ./train_data/val_list.txt
+    - ./ocr_dataset/test_fixed.txt
     transforms:
     - DecodeImage:
         img_mode: BGR
@@ -132,5 +132,5 @@ Eval:
   loader:
     shuffle: false
     drop_last: false
-    batch_size_per_card: 128
+    batch_size_per_card: 1
     num_workers: 4

@@ -42,9 +42,10 @@ class TextRecognizer(object):
             model_config = utility.load_config(f"{args.rec_model_dir}/inference.yml")
             model_name = model_config.get("Global", {}).get("model_name", "")
             if model_name:
-                raise ValueError(
-                    f"{model_name} is not supported. Please check if the model is supported by the PaddleOCR wheel."
-                )
+                pass
+                # raise ValueError(
+                #     f"{model_name} is not supported. Please check if the model is supported by the PaddleOCR wheel."
+                # )
 
             if args.rec_char_dict_path == "./ppocr/utils/ppocr_keys_v1.txt":
                 rec_char_list = model_config.get("PostProcess", {}).get(
