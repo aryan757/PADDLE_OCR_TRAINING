@@ -1,54 +1,34 @@
-# Byte-compiled / optimized / DLL files
-__pycache__/
-.ipynb_checkpoints/
-*.py[cod]
-*$py.class
-
-# C extensions
-*.so
-
-inference/
-inference_results/
-output/
-train_data/
-log/
-*.DS_Store
-*.vs
-*.user
-*~
-*.vscode
-*.idea
-
-*.log
-.clang-format
-.clang_format.hook
-
-build/
-dist/
-paddleocr.egg-info/
-/deploy/android_demo/app/OpenCV/
-/deploy/android_demo/app/PaddleLite/
-/deploy/android_demo/app/.cxx/
-/deploy/android_demo/app/cache/
-test_tipc/web/models/
-test_tipc/web/node_modules/
-
-# Large binary artifacts (not in Git)
-PP-OCRv5_server_rec_pretrained.pdparams
-PP-OCRv5_server_rec_infer/*.pdiparams
-pretrain_model/*.pdopt
-pretrain_model/*.pdparams
-output/**
-*.tar
-*.zip
-*.onnx
 # Large model files
 *.pdparams
 *.pdiparams
 *.pdiparams.info
-PP-OCRv5_server_rec_pretrained.pdparams*
+*.pdopt
+*.states
+
+# Model directories
 PP-OCRv5_license_plate_latest/
 PP-OCRv5_license_plate_model/
-output/
 PP-OCRv5_server_rec_infer/
+output/
+
+# Pretrained models
+PP-OCRv5_server_rec_pretrained.*
+
+# Archives
 *.zip
+*.tar.gz
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environment
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Large datasets (optional)
+# Training_Dataset/
+# clean_data/
