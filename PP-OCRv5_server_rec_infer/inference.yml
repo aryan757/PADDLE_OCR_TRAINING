@@ -37,7 +37,6 @@ PreProcess:
       - label_ctc
       - label_gtc
       - length
-      - valid_ratio
 PostProcess:
   name: CTCLabelDecode
   character_dict:

@@ -78,8 +78,9 @@ Train:
   dataset:
     name: SimpleDataSet
     data_dir: ./ocr_dataset/
+    delimiter: "	"
     label_file_list:
-    - ./ocr_dataset/train_fixed.txt  # Using fixed data file with tab delimiters
+    - ./ocr_dataset/train_sail_anpr_cleaned.txt
     transforms:
     - DecodeImage:
         img_mode: BGR
@@ -87,13 +88,14 @@ Train:
     - RecAug:
     - MultiLabelEncode:
         gtc_encode: NRTRLabelEncode
+    - RecResizeImg:
+        image_shape: [3, 48, 320]
     - KeepKeys:
         keep_keys:
         - image
         - label_ctc
         - label_gtc
         - length
-        - valid_ratio
   loader:
     shuffle: true
     batch_size_per_card: 16  # Reduced batch size
@@ -104,8 +106,9 @@ Eval:
   dataset:
     name: SimpleDataSet
     data_dir: ./ocr_dataset/
+    delimiter: "	"
     label_file_list:
-    - ./ocr_dataset/test_fixed.txt  # Using fixed data file with tab delimiters
+    - ./ocr_dataset/test_sail_anpr_cleaned.txt
     transforms:
     - DecodeImage:
         img_mode: BGR
@@ -113,14 +116,13 @@ Eval:
     - MultiLabelEncode:
         gtc_encode: NRTRLabelEncode
     - RecResizeImg:
-        image_shape: [3, 98, 55]
+        image_shape: [3, 48, 320]
     - KeepKeys:
         keep_keys:
         - image
         - label_ctc
         - label_gtc
         - length
-        - valid_ratio
   loader:
     shuffle: false
     drop_last: false
