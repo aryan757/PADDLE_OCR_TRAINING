@@ -42,3 +42,13 @@ output/**
 *.tar
 *.zip
 *.onnx
+# Large model files
+*.pdparams
+*.pdiparams
+*.pdiparams.info
+PP-OCRv5_server_rec_pretrained.pdparams*
+PP-OCRv5_license_plate_latest/
+PP-OCRv5_license_plate_model/
+output/
+PP-OCRv5_server_rec_infer/
+*.zip
