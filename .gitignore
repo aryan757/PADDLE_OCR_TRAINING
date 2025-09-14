@@ -32,3 +32,10 @@ venv/
 # Large datasets (optional)
 # Training_Dataset/
 # clean_data/
+
+# Large model files - Additional patterns
+*.pdparams*
+*.pdiparams*
+PP-OCRv5_license_plate_latest/
+PP-OCRv5_license_plate_model/
+PP-OCRv5_server_rec_pretrained.*
